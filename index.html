@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provisional List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 420mm;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background-color: white;
+            }
+            
+            .container {
+                max-width: 100%;
+                width: 100%;
+                padding: 15mm;
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            @page {
+                size: A3 landscape;
+                margin: 10mm;
+            }
+            
+            table {
+                page-break-inside: auto;
+            }
+            
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            
+            thead {
+                display: table-header-group;
+            }
+            
+            .comment-row {
+                page-break-inside: avoid;
+                page-break-before: avoid;
+            }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #003d7a;
+        }
+
+        h1 {
+            color: #003d7a;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .date-range {
+            color: #003d7a;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .header-info {
+            text-align: right;
+        }
+
+        .generated-info {
+            color: #6c757d;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .legend {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            color: #003d7a;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+
+        .priority {
+            background-color: #dc3545 !important;
+            color: white !important;
+        }
+
+        .priority-new {
+            background: linear-gradient(135deg, #dc3545 50%, #0d6efd 50%);
+            color: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        thead {
+            background-color: #003d7a;
+            color: white;
+        }
+
+        th {
+            padding: 10px 6px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid #002850;
+            font-size: 11px;
+        }
+
+        td {
+            padding: 8px 6px;
+            border: 1px solid #dee2e6;
+            vertical-align: top;
+        }
+
+        tbody tr:nth-child(4n+1) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:nth-child(4n+3) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:hover {
+            background-color: #e9ecef;
+        }
+
+        .position-col {
+            text-align: center;
+            font-weight: 600;
+            width: 45px;
+        }
+
+        .segment-title {
+            font-weight: 500;
+            min-width: 200px;
+        }
+
+        .date-col {
+            min-width: 90px;
+        }
+
+        .time-col {
+            min-width: 160px;
+        }
+
+        .code-col {
+            min-width: 80px;
+        }
+
+        .regime-col {
+            text-align: center;
+            width: 55px;
+        }
+
+        .languages-col {
+            min-width: 280px;
+            line-height: 2.2;
+        }
+
+        .lang-tag, .lang-normal {
+            display: inline-block;
+            padding: 6px 12px;
+            margin: 2px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #212529;
+            background-color: #e9ecef;
+            box-sizing: border-box;
+            line-height: 1.4;
+            min-width: 55px;
+            text-align: center;
+        }
+
+        .status-col {
+            text-align: center;
+            width: 70px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .status-new {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-update {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .comment-row {
+            background-color: #ffffff !important;
+        }
+
+        .comment-row td {
+            padding: 6px 6px;
+            font-size: 11px;
+            color: #003d7a;
+            font-weight: 600;
+            border-top: none;
+        }
+
+        .comment-label {
+            color: #003d7a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Provisional List</h1>
+            <div class="header-info">
+                <div class="date-range">01.10.2025 - 31.10.2025</div>
+                <div class="generated-info">Generated on 31.10.2025, Page 1</div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">Color Legend - Language Indicators:</div>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-color priority"></div>
+                    <span>★ Priority Languages</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="position-col">Order Number</th>
+                        <th class="segment-title">Segment Title</th>
+                        <th class="date-col">Segment Date</th>
+                        <th class="time-col">Segment Time</th>
+                        <th class="code-col">Provider Code</th>
+                        <th class="code-col">COREPER Code</th>
+                        <th class="regime-col">Regime</th>
+                        <th class="languages-col">Passive Languages</th>
+                        <th class="languages-col">Active Languages</th>
+                        <th class="status-col">Interpretation Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="position-col">1</td>
+                        <td class="segment-title">AGRICULTURE AND FISHERIES COUNCIL</td>
+                        <td class="date-col">2025-10-20</td>
+                        <td class="time-col">10:00 - 13:00<br>14:30 - 18:30</td>
+                        <td class="code-col">0400M425</td>
+                        <td class="code-col">F.99</td>
+                        <td class="regime-col">24/24</td>
+                        <td class="languages-col">
+                            <span class="lang-tag priority">★ EN</span>
+                            <span class="lang-tag priority">★ FR</span>
+                            <span class="lang-tag priority">★ DE</span>
+                            <span class="lang-tag lang-normal">IT</span><br>
+                            <span class="lang-tag lang-normal">ES</span>
+                            <span class="lang-tag lang-normal">NL</span>
+                            <span class="lang-tag lang-normal">PT</span>
+                            <span class="lang-tag lang-normal">EL</span><br>
+                            <span class="lang-tag lang-normal">DA</span>
+                            <span class="lang-tag lang-normal">FI</span>
+                            <span class="lang-tag lang-normal">SV</span>
+                            <span class="lang-tag lang-normal">CS</span><br>
+                            <span class="lang-tag lang-normal">ET</span>
+                            <span class="lang-tag lang-normal">LV</span>
+                            <span class="lang-tag lang-normal">LT</span>
+                            <span class="lang-tag lang-normal">HU</span><br>
+                            <span class="lang-tag lang-normal">MT</span>
+                            <span class="lang-tag lang-normal">PL</span>
+                            <span class="lang-tag lang-normal">SK</span>
+                            <span class="lang-tag lang-normal">SL</span><br>
+                            <span class="lang-tag lang-normal">BG</span>
+                            <span class="lang-tag lang-normal">RO</span>
+                            <span class="lang-tag lang-normal">HR</span>
+                            <span class="lang-tag lang-normal">GA</span>
+                        </td>
+                        <td class="languages-col">
+                            <span class="lang-tag priority">★ EN</span>
+                            <span class="lang-tag priority">★ FR</span>
+                            <span class="lang-tag priority">★ DE</span>
+                            <span class="lang-tag lang-normal">IT</span><br>
+                            <span class="lang-tag lang-normal">ES</span>
+                            <span class="lang-tag lang-normal">NL</span>
+                            <span class="lang-tag lang-normal">PT</span>
+                            <span class="lang-tag lang-normal">EL</span><br>
+                            <span class="lang-tag lang-normal">DA</span>
+                            <span class="lang-tag lang-normal">FI</span>
+                            <span class="lang-tag lang-normal">SV</span>
+                            <span class="lang-tag lang-normal">CS</span><br>
+                            <span class="lang-tag lang-normal">ET</span>
+                            <span class="lang-tag lang-normal">LV</span>
+                            <span class="lang-tag lang-normal">LT</span>
+                            <span class="lang-tag lang-normal">HU</span><br>
+                            <span class="lang-tag lang-normal">MT</span>
+                            <span class="lang-tag lang-normal">PL</span>
+                            <span class="lang-tag lang-normal">SK</span>
+                            <span class="lang-tag lang-normal">SL</span><br>
+                            <span class="lang-tag lang-normal">BG</span>
+                            <span class="lang-tag lang-normal">RO</span>
+                            <span class="lang-tag lang-normal">HR</span>
+                            <span class="lang-tag lang-normal">GA</span>
+                        </td>
+                        <td class="status-col">Simultaneous</td>
+                    </tr>
+                    <tr class="comment-row">
+                        <td colspan="10" class="comment-label">COMMENT: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</td>
+                    </tr>
+                    <tr>
+                        <td class="position-col">2</td>
+                        <td class="segment-title">COREPER 1 - PERMANENT REPRESENTATIVES COMMITTEE</td>
+                        <td class="date-col">2025-10-20</td>
+                        <td class="time-col">10:00 - 13:00<br>14:30 - 18:30</td>
+                        <td class="code-col">0400CRP1</td>
+                        <td class="code-col">A.01</td>
+                        <td class="regime-col">3/3</td>
+                        <td class="languages-col">
+                            <span class="lang-tag priority">★ FR</span>
+                            <span class="lang-tag priority">★ DE</span>
+                            <span class="lang-tag lang-normal">EN</span>
+                        </td>
+                        <td class="languages-col">
+                            <span class="lang-tag priority">★ FR</span>
+                            <span class="lang-tag priority">★ DE</span>
+                            <span class="lang-tag lang-normal">EN</span>
+                        </td>
+                        <td class="status-col">Simultaneous</td>
+                    </tr>
+                    <tr class="comment-row">
+                        <td colspan="10" class="comment-label">COMMENT:</td>
+                    </tr>
+                    <tr>
+                        <td class="position-col">3</td>
+                        <td class="segment-title">BRIEFING ENVIRONMENT COUNCIL</td>
+                        <td class="date-col">2025-10-21</td>
+                        <td class="time-col">15:00 - 15:30</td>
+                        <td class="code-col">0400ME50</td>
+                        <td class="code-col">J.99</td>
+                        <td class="regime-col">2/2</td>
+                        <td class="languages-col">
+                            <span class="lang-tag lang-normal">FR</span>
+							<span class="lang-normal"> EN</span>
+                        </td>
+                        <td class="languages-col">
+                            <span class="lang-tag lang-normal">FR</span>
+							<span class="lang-normal"> EN</span>
+
+                        </td>
+                        <td class="status-col">Simultaneous</td>
+                    </tr>
+                    <tr class="comment-row">
+                        <td colspan="10" class="comment-label">COMMENT:</td>
+                    </tr>
+                    <tr>
+                        <td class="position-col">4</td>
+                        <td class="segment-title">PEC PRESS CONFERENCE/BRIEFING</td>
+                        <td class="date-col">2025-10-20</td>
+                       <td class="time-col">10:45 - 11:30</td>
+					  
+                        <td class="code-col">5200EU09</td>
+                        <td class="code-col"></td>
+                        <td class="regime-col">2/2</td>
+                        <td class="languages-col">
+													<span class="lang-normal"> FR</span>
+                               <span class="lang-tag lang-normal">EN</span>
+                        </td>
+                        <td class="languages-col">
+                            <span class="lang-normal"> FR</span>
+							
+                               <span class="lang-tag lang-normal">EN</span>
+                        </td>
+						
+						
+                        <td class="status-col">Simultaneous</td>
+                    </tr>
+                    <tr class="comment-row">
+                        <td colspan="10" class="comment-label">COMMENT:</td>
+                    </tr>
+                    <tr>
+                        <td class="position-col">5</td>
+                        <td class="segment-title">BRIEFING TRANSPORT, TELECOMMUNICATIONS AND ENERGY COUNCIL</td>
+                        <td class="date-col">2025-10-20</td>
+                        <td class="time-col">14:30 - 15:30</td>
+                        <td class="code-col">0400M524</td>
+                        <td class="code-col">H.99</td>
+                        <td class="regime-col">2/2</td>
+                        <td class="languages-col">
+						 <span class="lang-normal"> FR</span>
+							<span class="lang-normal"> EN</span>
+                        </td>
+                        <td class="languages-col">
+						 <span class="lang-normal"> FR</span>
+							<span class="lang-normal"> EN</span>
+                        </td>
+                        <td class="status-col">Simultaneous</td>
+                    </tr>
+                    <tr class="comment-row">
+                        <td colspan="10" class="comment-label">COMMENT:</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
